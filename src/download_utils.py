@@ -37,7 +37,7 @@ def download_page_slugs(include_dlc=False, *, sort_by_release_date=False, max_ag
         return []
     num_elements = get_total_num_store_elements(dummy_store_data)
 
-    full_store_data = {}
+    full_store_data = []
     page_slugs = []
 
     for cursor in range(0, num_elements, MAX_STEP_SIZE):
@@ -51,7 +51,7 @@ def download_page_slugs(include_dlc=False, *, sort_by_release_date=False, max_ag
         if store_data is None:
             print(f'Warning: no store data for cursor = {cursor}. Skipping this page.')
             continue
-        full_store_data |= store_data
+        full_store_data += store_data['elements']
         page_slugs += get_page_slugs(store_data)
 
     return page_slugs
