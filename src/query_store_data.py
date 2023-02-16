@@ -10,7 +10,7 @@ def get_params_to_query_store_data(cursor, step, include_dlc=False, *, sort_by_r
     query_str = "{Catalog {searchStore"
     query_str += f'({category_str}{sort_str}start: {cursor}, count: {step}) '
     query_str += "{"
-    query_str += 'paging {total} elements {offerMappings {pageSlug} catalogNs {mappings(pageType: "productHome") {pageSlug}} productSlug urlSlug releaseDate}'
+    query_str += 'paging {total} elements {offerMappings {pageSlug} catalogNs {mappings(pageType: "productHome") {pageSlug}} productSlug customAttributes {key value} urlSlug releaseDate}'
     query_str += "}}}"
 
     params = {"query": query_str}
