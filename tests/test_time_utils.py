@@ -5,6 +5,7 @@ from src.time_utils import (
     get_current_date_as_str,
     get_fname_for_specific_day,
     get_folder_name_for_specific_day,
+    is_full_scan_day,
 )
 
 
@@ -20,3 +21,12 @@ def test_fname_for_specific_day():
 
 def test_current_date_as_str_format():
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", get_current_date_as_str())
+
+
+def test_is_full_scan_day():
+    monday = datetime(2026, 11, 30, tzinfo=UTC)  # 2026-11-30 is a Monday
+    tuesday = datetime(2026, 12, 1, tzinfo=UTC)
+    assert monday.weekday() == 0
+    assert is_full_scan_day(monday) is True
+    assert is_full_scan_day(tuesday) is False
+    assert isinstance(is_full_scan_day(), bool)
