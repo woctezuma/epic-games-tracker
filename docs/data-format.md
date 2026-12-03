@@ -21,12 +21,10 @@ This is the list of games for which stats are fetched every day.
 
 All discovered store pages. Same shape as `data/sandbox_ids.json` (page slug → sandbox ID), but covering every page slug found on the store, not only the tracked ones.
 
-### `data/page_slugs.json`
+The known page slugs are simply the keys of `data/page_mappings.json` — no separate slug cache is kept. They are refreshed in two ways:
 
-Committed cache: a flat, sorted JSON array of all page slugs known on the store. It is refreshed in two ways:
-
-- **Full scan** (every Monday, or when the file is missing): the whole catalog is paged through (~190 requests).
-- **Recent window** (other days): the catalog is queried sorted by `releaseDate` descending, skipping future-dated "coming soon" entries and stopping after a 7-day horizon (~40–60 requests); the result is merged with the cached list.
+- **Full scan** (every Monday): the whole catalog is paged through (~190 requests).
+- **Recent window** (other days): the catalog is queried sorted by `releaseDate` descending, skipping future-dated "coming soon" entries and stopping after a 7-day horizon (~40–60 requests); the result is merged with the keys of `page_mappings.json`.
 
 This keeps new-game discovery daily while avoiding a full catalog scan every run.
 

@@ -1,10 +1,9 @@
 import logging
 from pathlib import Path
 
-from src.data_utils import PAGE_SLUGS_FNAME
+from src.data_utils import load_all_page_mappings
 from src.discord_utils import post_slugs_to_discord
 from src.download_utils import download_page_slugs
-from src.json_utils import load_json_failsafe, save_json
 from src.time_utils import get_fname_for_today, is_full_scan_day
 from src.webhook_utils import (
     WEBHOOK_KEYWORD_LATE_TROPHY,
@@ -17,21 +16,19 @@ RECENT_WINDOW_IN_DAYS = 7
 
 
 def update_page_slugs():
-    if is_full_scan_day() or not Path(PAGE_SLUGS_FNAME).exists():
+    if is_full_scan_day():
         print('Updating page slugs (full scan).')
-        page_slugs = download_page_slugs(include_dlc=False)
-    else:
-        print('Updating page slugs (recent releases only).')
-        cached_page_slugs = load_json_failsafe(PAGE_SLUGS_FNAME)
-        recent_page_slugs = download_page_slugs(
-            include_dlc=False,
-            sort_by_release_date=True,
-            max_age_days=RECENT_WINDOW_IN_DAYS,
-        )
-        page_slugs = sorted(set(cached_page_slugs) | set(recent_page_slugs))
+        return download_page_slugs(include_dlc=False)
 
-    save_json(page_slugs, PAGE_SLUGS_FNAME, prettify=True)
-    return page_slugs
+    print('Updating page slugs (recent releases only).')
+    # The keys of page_mappings.json are the page slugs discovered so far.
+    known_page_slugs = list(load_all_page_mappings())
+    recent_page_slugs = download_page_slugs(
+        include_dlc=False,
+        sort_by_release_date=True,
+        max_age_days=RECENT_WINDOW_IN_DAYS,
+    )
+    return sorted(set(known_page_slugs) | set(recent_page_slugs))
 
 
 def main() -> None:
