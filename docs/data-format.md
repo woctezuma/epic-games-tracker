@@ -23,7 +23,12 @@ All discovered store pages. Same shape as `data/sandbox_ids.json` (page slug →
 
 ### `data/page_slugs.json`
 
-Local cache: a flat, sorted JSON array of all page slugs found on the store. Regenerated when missing.
+Committed cache: a flat, sorted JSON array of all page slugs known on the store. It is refreshed in two ways:
+
+- **Full scan** (every Monday, or when the file is missing): the whole catalog is paged through (~190 requests).
+- **Recent window** (other days): the catalog is queried sorted by `releaseDate` descending, skipping future-dated "coming soon" entries and stopping after a 7-day horizon (~40–60 requests); the result is merged with the cached list.
+
+This keeps new-game discovery daily while avoiding a full catalog scan every run.
 
 ### `data/discord_webhook.json`
 
