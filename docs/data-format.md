@@ -50,7 +50,7 @@ One file per day, e.g. `data/2025/07/23.json`. A JSON object mapping a **sandbox
 
 | Field | Type | Meaning |
 |---|---|---|
-| `numProgressed` | integer or `null` | Number of players who unlocked at least one achievement. `null` since the January 22, 2025 leak plug. |
+| `numProgressed` | integer or `null` | Number of players who launched the game at least once. `null` since the January 22, 2025 leak plug. |
 | `numCompleted` | integer or `null` | Number of players who unlocked all achievements (platinum trophy). `null` since the leak plug. |
 | `maxRarity` | integer or `null` | Highest achievement unlock percentage (rarity), in percent. `null` since the leak plug. |
 | `averageRating` | number (1–5) or `null` | Average store rating; `null` when there are no raters. |

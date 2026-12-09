@@ -7,10 +7,10 @@ python prepare_webhooks.py
 python fetch_mappings_for_today.py
 
 git add data/page_mappings.json
-commit_if_changed "🐛 Update page mappings"
+commit_if_changed "💼 Update page mappings"
 
 git add data/sandbox_ids.json
-commit_if_changed "🤖 Update tracked sandbox IDs"
+commit_if_changed "📌 Update tracked sandbox IDs"
 
 python fetch_data_for_today.py
 
