@@ -46,14 +46,20 @@ def test_full_scan_collects_slugs_and_skips_failed_pages(monkeypatch):
     assert download_page_slugs() == ["game-c"]
 
 
-def test_recent_scan_skips_future_releases_and_stops_at_cutoff(monkeypatch):
+def test_recent_scan_includes_coming_soon_and_stops_at_cutoff(monkeypatch):
     now = datetime(2026, 11, 28, tzinfo=UTC)
     future = (now + timedelta(days=30)).isoformat().replace("+00:00", "Z")
     recent = (now - timedelta(days=2)).isoformat().replace("+00:00", "Z")
     old = (now - timedelta(days=30)).isoformat().replace("+00:00", "Z")
 
     pages = [
-        make_store_data([make_element("coming-soon", future), make_element("new-game", recent)]),
+        make_store_data(
+            [
+                make_element("coming-soon", future),
+                make_element("new-game", recent),
+                make_element("undated", None),
+            ]
+        ),
         make_store_data([make_element("too-old", old), make_element("other-new-game", recent)]),
     ]
     calls = {"n": 0}
@@ -69,7 +75,8 @@ def test_recent_scan_skips_future_releases_and_stops_at_cutoff(monkeypatch):
 
     slugs = download_recent_page_slugs(scraper=object(), max_age_days=7)
 
-    assert slugs == ["new-game"]  # stops at "too-old", never fetches page 2's other entry
+    # coming-soon and undated pages are kept; the scan stops at "too-old"
+    assert slugs == ["coming-soon", "new-game", "undated"]
     assert calls["n"] == 2
 
 
