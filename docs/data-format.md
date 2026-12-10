@@ -24,7 +24,7 @@ All discovered store pages. Same shape as `data/sandbox_ids.json` (page slug →
 The known page slugs are simply the keys of `data/page_mappings.json` — no separate slug cache is kept. They are refreshed in two ways:
 
 - **Full scan** (every Monday): the whole catalog is paged through (~190 requests).
-- **Recent window** (other days): the catalog is queried sorted by `releaseDate` descending, skipping future-dated "coming soon" entries and stopping after a 7-day horizon (~40–60 requests); the result is merged with the keys of `page_mappings.json`.
+- **Recent window** (other days): the catalog is queried sorted by `releaseDate` descending, keeping not-yet-released ("coming soon") pages as well as recently released ones, and stopping after a 7-day horizon (~40–60 requests); the result is merged with the keys of `page_mappings.json`.
 
 This keeps new-game discovery daily while avoiding a full catalog scan every run.
 

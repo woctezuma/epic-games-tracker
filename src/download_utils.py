@@ -65,6 +65,10 @@ def download_recent_page_slugs(*, scraper, include_dlc=False, max_age_days=DEFAU
 
     page_slugs = []
 
+    # The catalog is sorted by release date, descending: not-yet-released
+    # ("coming soon") pages come first, then recently released ones. Both are
+    # new store pages worth tracking, so we collect everything until we reach
+    # a game released more than max_age_days ago.
     for cursor in range(0, MAX_NUM_PAGES * MAX_STEP_SIZE, MAX_STEP_SIZE):
         store_data = to_store_data(
             cursor=cursor,
@@ -84,14 +88,11 @@ def download_recent_page_slugs(*, scraper, include_dlc=False, max_age_days=DEFAU
         stop = False
         for store_element in elements:
             release_date_as_str = store_element.get('releaseDate')
-            if release_date_as_str is None:
-                continue
-            release_date = parse_release_date(release_date_as_str)
-            if release_date > now:
-                continue  # coming soon, not released yet
-            if release_date < cutoff_date:
-                stop = True
-                break
+            if release_date_as_str is not None:
+                release_date = parse_release_date(release_date_as_str)
+                if release_date < cutoff_date:
+                    stop = True
+                    break
             page_slug = get_page_slug(store_element)
             if is_a_relevant_page_slug(page_slug):
                 page_slugs.append(page_slug)
