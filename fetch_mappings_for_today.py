@@ -43,6 +43,7 @@ def main() -> None:
 
         print('Updating all page mappings.')
         new_game_slugs = update_all_page_mappings(page_slugs)
+        new_game_slugs = sorted(new_game_slugs)
         post_slugs_to_discord(new_game_slugs, webhook_keyword=WEBHOOK_KEYWORD_NEW, turn_into_hyperlinks=True)
         trigger_regen_for_slugs(new_game_slugs)
 
