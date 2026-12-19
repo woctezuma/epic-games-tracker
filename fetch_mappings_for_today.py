@@ -15,7 +15,7 @@ from src.workflow_utils import update_all_page_mappings, update_tracked_page_map
 RECENT_WINDOW_IN_DAYS = 7
 
 
-def update_page_slugs():
+def update_page_slugs() -> list[str]:
     if is_full_scan_day():
         print('Updating page slugs (full scan).')
         return download_page_slugs(include_dlc=False)

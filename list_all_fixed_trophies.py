@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from src.achievement_fixes import list_slugs_with_fixed_achievements
 from src.data_utils import DATA_FOLDER_NAME, JSON_SUFFIX
 from src.json_utils import load_json
@@ -9,13 +11,13 @@ FOLDER_SEPARATOR = "/"
 DATE_SEPARATOR = "-"
 
 
-def display_results(date_str, game_slugs) -> None:
+def display_results(date_str: str, game_slugs: list[str]) -> None:
     print(date_str)
     print('- ' + '\n- '.join(sorted(game_slugs)))
     print()
 
 
-def extract_date_from_fname(fname):
+def extract_date_from_fname(fname: Path) -> str:
     return (
         str(fname)
         .removeprefix(FNAME_PREFIX)
