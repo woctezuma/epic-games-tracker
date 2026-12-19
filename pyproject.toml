@@ -9,3 +9,14 @@ ignore = ["E501"]
 [tool.mypy]
 explicit_package_bases = true
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "fetch_data_for_today",
+    "fetch_mappings_for_today",
+    "list_all_fixed_trophies",
+    "monitor_fixed_trophies",
+    "post_to_discord",
+    "prepare_webhooks",
+]
+disallow_untyped_defs = true

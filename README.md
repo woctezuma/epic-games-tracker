@@ -18,6 +18,12 @@ This repository contains Python code to track the numbers of players and ratings
 pip install -r requirements.txt
 ```
 
+-   For development (linter, type checker and tests), install the pinned dev tools:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
 ## Usage
 
 Run every day:
