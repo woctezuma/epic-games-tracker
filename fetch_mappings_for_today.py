@@ -4,30 +4,28 @@ from pathlib import Path
 from src.data_utils import load_all_page_mappings
 from src.discord_utils import post_slugs_to_discord
 from src.download_utils import download_page_slugs
-from src.time_utils import get_fname_for_today, is_full_scan_day
-from src.webhook_utils import (
-    WEBHOOK_KEYWORD_LATE_TROPHY,
-    WEBHOOK_KEYWORD_NEW,
-    WEBHOOK_KEYWORD_TROPHY,
-)
 from src.egdata_utils import trigger_regen_for_slugs
-from src.workflow_utils import update_all_page_mappings, update_tracked_page_mappings
+from src.time_utils import get_fname_for_today, is_full_scan_time
+from src.webhook_utils import (
+    WEBHOOK_KEYWORD_NEW,
+)
+from src.workflow_utils import update_all_page_mappings
 
-RECENT_WINDOW_IN_DAYS = 7
+RECENT_WINDOW_IN_HOURS = 26
 
 
 def update_page_slugs():
-    if is_full_scan_day():
+    if is_full_scan_time():
         print('Updating page slugs (full scan).')
         return download_page_slugs(include_dlc=False)
 
-    print('Updating page slugs (recent releases only).')
+    print('Updating page slugs (recent visibility only).')
     # The keys of page_mappings.json are the page slugs discovered so far.
     known_page_slugs = list(load_all_page_mappings())
     recent_page_slugs = download_page_slugs(
         include_dlc=False,
-        sort_by_release_date=True,
-        max_age_days=RECENT_WINDOW_IN_DAYS,
+        sort_by="viewableDate",
+        max_age_hours=RECENT_WINDOW_IN_HOURS,
     )
     return sorted(set(known_page_slugs) | set(recent_page_slugs))
 

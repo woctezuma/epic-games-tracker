@@ -17,18 +17,19 @@ from src.store_data_utils import (
 from src.time_utils import get_current_date
 
 MAX_STEP_SIZE = 40
-DEFAULT_MAX_AGE_IN_DAYS = 14
-MAX_NUM_PAGES = 250  # safety bound when scanning the catalog sorted by release date
+DEFAULT_MAX_AGE_IN_HOURS = 14 * 24
+MAX_NUM_PAGES = 250  # safety bound when scanning the catalog
 
 
-def download_page_slugs(include_dlc=False, *, sort_by_release_date=False, max_age_days=DEFAULT_MAX_AGE_IN_DAYS):
+def download_page_slugs(include_dlc=False, *, sort_by=None, max_age_hours=DEFAULT_MAX_AGE_IN_HOURS):
     scraper = cloudscraper.create_scraper()
 
-    if sort_by_release_date:
+    if sort_by is not None:
         return download_recent_page_slugs(
             scraper=scraper,
             include_dlc=include_dlc,
-            max_age_days=max_age_days,
+            sort_by=sort_by,
+            max_age_hours=max_age_hours,
         )
 
     dummy_store_data = to_store_data(cursor=0, step=1, scraper=scraper, include_dlc=include_dlc)
@@ -55,27 +56,24 @@ def download_page_slugs(include_dlc=False, *, sort_by_release_date=False, max_ag
     return page_slugs
 
 
-def parse_release_date(date_as_str):
+def parse_store_date(date_as_str):
     return datetime.fromisoformat(date_as_str)
 
 
-def download_recent_page_slugs(*, scraper, include_dlc=False, max_age_days=DEFAULT_MAX_AGE_IN_DAYS):
+def download_recent_page_slugs(*, scraper, include_dlc=False, sort_by="releaseDate", max_age_hours=DEFAULT_MAX_AGE_IN_HOURS):
     now = get_current_date()
-    cutoff_date = now - timedelta(days=max_age_days)
+    cutoff_date = now - timedelta(hours=max_age_hours)
 
     page_slugs = []
 
-    # The catalog is sorted by release date, descending: not-yet-released
-    # ("coming soon") pages come first, then recently released ones. Both are
-    # new store pages worth tracking, so we collect everything until we reach
-    # a game released more than max_age_days ago.
+    # Scan in descending date order until reaching the cutoff.
     for cursor in range(0, MAX_NUM_PAGES * MAX_STEP_SIZE, MAX_STEP_SIZE):
         store_data = to_store_data(
             cursor=cursor,
             step=MAX_STEP_SIZE,
             scraper=scraper,
             include_dlc=include_dlc,
-            sort_by_release_date=True,
+            sort_by=sort_by,
         )
         if store_data is None:
             print(f'Warning: no store data for cursor = {cursor}. Stopping the scan.')
@@ -87,10 +85,10 @@ def download_recent_page_slugs(*, scraper, include_dlc=False, max_age_days=DEFAU
 
         stop = False
         for store_element in elements:
-            release_date_as_str = store_element.get('releaseDate')
-            if release_date_as_str is not None:
-                release_date = parse_release_date(release_date_as_str)
-                if release_date < cutoff_date:
+            date_as_str = store_element.get(sort_by)
+            if date_as_str is not None:
+                store_date = parse_store_date(date_as_str)
+                if store_date < cutoff_date:
                     stop = True
                     break
             page_slug = get_page_slug(store_element)
