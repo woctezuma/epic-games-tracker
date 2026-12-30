@@ -6,6 +6,7 @@ from src.data_utils import DATA_FOLDER_NAME, JSON_SUFFIX
 YEAR_PREFIX = '20'
 DATA_FILE_NAME_FORMAT = f'{YEAR_PREFIX}*/*/*.{JSON_SUFFIX}'
 FULL_SCAN_WEEKDAY = 0  # Monday
+FULL_SCAN_HOUR = 0
 
 
 def get_current_date():
@@ -16,6 +17,12 @@ def is_full_scan_day(date=None) -> bool:
     if date is None:
         date = get_current_date()
     return date.weekday() == FULL_SCAN_WEEKDAY
+
+
+def is_full_scan_time(date=None) -> bool:
+    if date is None:
+        date = get_current_date()
+    return is_full_scan_day(date) and date.hour == FULL_SCAN_HOUR
 
 
 def get_current_date_as_str():
